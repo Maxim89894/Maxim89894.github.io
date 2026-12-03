@@ -1,0 +1,21 @@
+name = "portfolio-ask"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOW = "https://maxim89894.github.io"  # без слеша в конце; тот же адрес сайта, что в workers/lead/wrangler.toml
+# MODEL = "claude-haiku-5-5"            # необязательно: другая модель (по умолчанию быстрая и дешёвая Haiku)
+
+# Секрет (не хранится в файле):
+#   wrangler secret put ANTHROPIC_KEY   # ключ API из console.anthropic.com. Поставьте там месячный лимит расходов
+
+# Необязательно: суточный потолок вопросов (защита бюджета). wrangler kv namespace create QUOTA, вставьте id; DAILY_MAX — в [vars] (по умолчанию 500).
+# [[kv_namespaces]]
+# binding = "QUOTA"
+# id = "ВСТАВЬТЕ_ID"
+
+# Необязательно: ограничение частоты средствами Cloudflare (надёжнее запасного лимита в памяти: 12 вопросов за 10 минут с IP).
+# [[ratelimits]]
+# name = "LIMITER"
+# namespace_id = "1002"
+# simple = { limit = 6, period = 60 }

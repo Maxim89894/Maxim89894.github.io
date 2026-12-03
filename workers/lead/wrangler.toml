@@ -1,0 +1,45 @@
+name = "portfolio-lead"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOW = "https://maxim89894.github.io"  # без слеша в конце; при переезде на свой домен — поменять
+
+# Секреты (не хранятся в файле):
+#   wrangler secret put TG_TOKEN
+#   wrangler secret put TG_CHAT
+#   wrangler secret put TURNSTILE_SECRET   # по желанию
+
+# Необязательно: ограничение частоты средствами Cloudflare (надёжнее запасного лимита в памяти).
+# Раскомментируйте, воркер подхватит привязку LIMITER сам: не больше 5 заявок в минуту с одного IP.
+# [[ratelimits]]
+# name = "LIMITER"
+# namespace_id = "1001"
+# simple = { limit = 5, period = 60 }
+
+# Необязательно: резервное хранилище заявок (Cloudflare KV). Заявка сохраняется до отправки в Telegram и не пропадёт, если он не ответил.
+#   wrangler kv namespace create LEADS   — команда выведет id, вставьте его ниже и раскомментируйте блок
+# [[kv_namespaces]]
+# binding = "LEADS"
+# id = "ВСТАВЬТЕ_ID"
+#
+# Досылка недоставленных заявок каждые 30 минут (нужна привязка LEADS):
+# [triggers]
+# crons = ["*/30 * * * *"]
+#
+# Срок хранения заявок в днях (по умолчанию 365). Он должен совпадать со сроком в политике конфиденциальности:
+# LEAD_TTL_DAYS = "365"   (добавьте в блок [vars] выше)
+
+# Необязательно: экспорт заявок и удаление по запросу (нужна привязка LEADS).
+#   wrangler secret put EXPORT_TOKEN        — любая длинная случайная строка, не короче 16 символов
+#   curl -H "Authorization: Bearer ТОКЕН" https://ВАШ-ВОРКЕР/export?format=csv
+#   curl -X DELETE -H "Authorization: Bearer ТОКЕН" https://ВАШ-ВОРКЕР/lead/ID
+
+# Необязательно: автоответ посетителю на почту через Resend (домен отправителя нужно подтвердить в resend.com).
+#   wrangler secret put RESEND_KEY
+#   MAIL_FROM = "Максим <hello@ваш-домен>"   (в блок [vars])
+#   MAIL_REPLY_TO = "ваша@почта"             (в блок [vars], по желанию)
+# Копию текста заявки автоответ вкладывает только при включённой Turnstile (TURNSTILE_SECRET).
+
+# Необязательно: текст автоответа. Срок ответа считается по рабочим часам, ссылки на договор и чек-лист — от SITE_URL (по умолчанию ALLOW).
+#   WORK_FROM = "10"   WORK_TO = "19"   WORK_DAYS = "1,2,3,4,5"   TZ = "Asia/Tbilisi"   SITE_URL = "https://ваш-сайт"   (в блок [vars])

@@ -1,0 +1,24 @@
+{
+  "name": "maxim-portfolio",
+  "private": true,
+  "description": "Портфолио Максима: статический сайт + Cloudflare Workers для заявок и статистики",
+  "scripts": {
+    "start": "serve site -l 3000",
+    "test": "playwright test",
+    "lighthouse": "npx --yes @lhci/cli@0.15 autorun --config=tests/lighthouserc.json",
+    "lighthouse:mobile": "npx --yes @lhci/cli@0.15 autorun --config=tests/lighthouserc.mobile.json",
+    "seo": "node tools/seo/sync.js",
+    "seo:check": "node tools/seo/sync.js --check",
+    "sitemap": "node tools/seo/sitemap.js",
+    "bg": "node tools/bg/build.js",
+    "bg:check": "node tools/bg/build.js --check",
+    "ask:facts": "node tools/ask/facts.js",
+    "connect": "node tools/connect.js",
+    "domain": "node tools/domain.js",
+    "egg": "node tools/egg/check.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "serve": "^14.2.6"
+  }
+}

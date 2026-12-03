@@ -1,0 +1,90 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read   # минимум для всех заданий; deploy ниже добавляет pages и id-token только себе
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: SEO-блок в index.html совпадает с диалогом
+        run: npm run seo:check
+      - name: Список фоновых картинок (img/bg/manifest.json) актуален
+        run: npm run bg:check
+      # Тесты идут в Google Chrome, он уже есть на ubuntu-latest
+      - name: Playwright
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: |
+            test-results/
+            tests/shots/
+          retention-days: 7
+
+  lighthouse:
+    # скорость на телефоне и на компьютере: правка, которая её ухудшила, роняет эту проверку (красный крестик у коммита)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lighthouse, компьютер (LCP, CLS, доступность)
+        run: npm run lighthouse
+      - name: Lighthouse, телефон (медленный 4G, процессор медленнее в 4 раза)
+        run: npm run lighthouse:mobile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 7
+
+  deploy:
+    # публикуем только из main и только если тесты прошли
+    # (Lighthouse идёт отдельно и публикацию не блокирует: пороги телефона подбираются по первым реальным прогонам;
+    #  когда цифры устоятся, допишите сюда lighthouse: needs: [test, lighthouse])
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # нужна вся история: из неё берутся даты lastmod
+      - name: lastmod в sitemap по датам изменения файлов
+        run: node tools/seo/sitemap.js
+      - name: Служебные файлы (инструкции для папок фона) в публикацию не попадают
+        run: find site -name 'ЧИТАЙ-МЕНЯ.txt' -delete
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

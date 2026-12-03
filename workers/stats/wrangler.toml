@@ -1,0 +1,16 @@
+name = "portfolio-stats"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOW = "https://maxim89894.github.io"  # без слеша в конце; при переезде на свой домен — поменять
+
+# Счётчики лежат в Durable Object (на бесплатном тарифе нужен именно SQLite-вариант).
+# Ничего создавать вручную не надо: класс и привязка создаются при `wrangler deploy`.
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
