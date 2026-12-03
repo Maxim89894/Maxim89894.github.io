@@ -60,20 +60,11 @@ jobs:
           path: .lighthouseci/
           retention-days: 7
 
-  deploy:
-    # публикуем только из main и только если тесты прошли
-    # (Lighthouse идёт отдельно и публикацию не блокирует: пороги телефона подбираются по первым реальным прогонам;
-    #  когда цифры устоятся, допишите сюда lighthouse: needs: [test, lighthouse])
+  build:
+    # собираем папку site в артефакт; публикует его отдельное задание deploy ниже
     if: github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,10 +72,24 @@ jobs:
       - name: lastmod в sitemap по датам изменения файлов
         run: node tools/seo/sitemap.js
       - name: Служебные файлы (инструкции для папок фона) в публикацию не попадают
-        run: find site -name 'ЧИТАЙ-МЕНЯ.txt' -delete
+        run: find site/img/bg -name '*.txt' -delete
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  deploy:
+    # публикуем только из main и только если тесты прошли
+    # (Lighthouse идёт отдельно и публикацию не блокирует: пороги телефона подбираются по первым реальным прогонам)
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
