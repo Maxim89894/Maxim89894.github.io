@@ -118,7 +118,7 @@ test('код из «Секретов» уходит первой строкой 
   await page.route('http://localhost:3000/', async r => {
     const res = await r.fetch();
     let b = await res.text();
-    b = b.replace("var ENDPOINT='';", "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    b = b.replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
     await r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: b});
   });
   const CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS'};

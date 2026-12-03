@@ -12,7 +12,7 @@ async function toConsent(page, handler, contact, opts = {}) {
   await page.route('http://localhost:3000/', async r => {
     const res = await r.fetch();
     let b = await res.text();
-    b = b.replace("var ENDPOINT='';", "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    b = b.replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
     await r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: b});
   });
   await page.route('https://lead.test/', async r => {
@@ -94,7 +94,7 @@ test('English page: success and failure messages are translated', async ({page})
   await page.route('http://localhost:3000/en/', async r => {
     const res = await r.fetch();
     let b = await res.text();
-    b = b.replace("var ENDPOINT='';", "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    b = b.replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
     await r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: b});
   });
   await page.route('https://lead.test/', r => r.request().method() === 'OPTIONS' ? r.fulfill({status: 204, headers: CORS}) : ok(r));
@@ -105,6 +105,11 @@ test('English page: success and failure messages are translated', async ({page})
 });
 
 test('without a lead worker (default config) the mail flow still works', async ({page}) => {
+  await page.route('http://localhost:3000/', async r => {   // ENDPOINT в index.html может быть уже заполнен: здесь нужен вид «без воркера»
+    const res = await r.fetch();
+    const b = (await res.text()).replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    await r.fulfill({response: res, body: b});
+  });
   await page.goto('/');
   await expect(chips(page).filter({hasText: 'Связаться'})).toBeVisible({timeout: 20000});
   await clickChip(page, /Связаться/); await clickChip(page, /Оставить заявку/);
@@ -218,7 +223,7 @@ test('«Вопросы» has a text field; an unknown question is sent as a requ
   await page.route('http://localhost:3000/', async r => {
     const res = await r.fetch();
     let b = await res.text();
-    b = b.replace("var ENDPOINT='';", "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    b = b.replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='https://lead.test/';").replace("var THANKS='thanks.html';", "var THANKS='';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
     await r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: b});
   });
   await page.route('https://lead.test/', r => { if (r.request().method() === 'OPTIONS') return r.fulfill({status: 204, headers: CORS}); calls.push(JSON.parse(r.request().postData() || '{}')); return ok(r); });

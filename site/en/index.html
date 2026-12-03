@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-bg-root="#bgroot" data-bg-persist="on" data-bg-dens="260" data-bg-lay="0" data-bg-depth="55" data-bg-txt="0" data-bg-scrim="25" data-bg-scroll="70" data-bg-pull="12" data-bg-trail="40" data-bg-tlen="15" data-bg-tsize="6" data-bg-tcol="85">
 <head>
-<meta charset="utf-8"><base href="../"><meta name="referrer" content="strict-origin-when-cross-origin"><!--csp:start--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIveG8NHNPX8s1fGzA41pGPI+IDy5P3Vq2wLGgVX/mw=' 'sha256-ewafVS6wrAbjP5fNW8NsncSKS4YA6bifNTTS7EiADW0=' 'sha256-7OdbYhx2DZ475Ww2DdDRYB16mYfrSCIH7YnJ5G169W0=' 'sha256-Y+/PmQrzXW4xgwF5iBacx2lUIhEUBDd88u2UN6dGR3M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://portfolio-lead.69maximka96.workers.dev; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'"><!--csp:end--><script id="langgate">(function(){try{var u=new URL(location.href);if(u.searchParams.get('lang')==='ru'){try{localStorage.mwLang='ru'}catch(e){}u.searchParams.delete('lang');var t=new URL('./',document.baseURI);t.search=u.search;t.hash=u.hash;location.replace(t.href)}}catch(e){}})()</script>
+<meta charset="utf-8"><base href="../"><meta name="referrer" content="strict-origin-when-cross-origin"><!--csp:start--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIveG8NHNPX8s1fGzA41pGPI+IDy5P3Vq2wLGgVX/mw=' 'sha256-ewafVS6wrAbjP5fNW8NsncSKS4YA6bifNTTS7EiADW0=' 'sha256-lW7pQCcf18YS2x6H/jyMQecXfLov92ce3Zot6E5sscU=' 'sha256-Y+/PmQrzXW4xgwF5iBacx2lUIhEUBDd88u2UN6dGR3M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://portfolio-lead.69maximka96.workers.dev https://portfolio-stats.69maximka96.workers.dev; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'"><!--csp:end--><script id="langgate">(function(){try{var u=new URL(location.href);if(u.searchParams.get('lang')==='ru'){try{localStorage.mwLang='ru'}catch(e){}u.searchParams.delete('lang');var t=new URL('./',document.baseURI);t.search=u.search;t.hash=u.hash;location.replace(t.href)}}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maxim — websites, bots and apps</title>
 <link rel="preload" href="fonts/Jost-lat.woff2" as="font" type="font/woff2" crossorigin>
@@ -1300,7 +1300,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var MAIL='80MaximeMaxima08@gmail.com';   // почта для заявок и ссылка «Написать на почту»
 var TURNSTILE_SITEKEY='';                 // ключ сайта Cloudflare Turnstile; пусто = без капчи. Нужен, если у воркера заявок задан TURNSTILE_SECRET
 var ENDPOINT='https://portfolio-lead.69maximka96.workers.dev';                          // адрес воркера заявок (workers/lead); пусто = заявка уходит письмом через mailto
-var CONTACT={tg:'',wa:''};                // Telegram: имя без @; WhatsApp: номер цифрами с кодом страны
+var CONTACT={tg:'MaximeMaxima',wa:'79181529691'};                // Telegram: имя без @; WhatsApp: номер цифрами с кодом страны
 var SOCIAL={github:'',linkedin:'',behance:'',instagram:''}; // полные ссылки на профили
 var THANKS='thanks.html';                  // страница «Спасибо» после заявки (адрес цели для рекламы и аналитики); пусто = остаёмся в диалоге. Страница строится командой `npm run seo`
 var CALL_URL='';                          // ссылка на созвон (Calendly, Cal.com, Google Meet…); пусто = на странице «Спасибо» кнопка ведёт в Telegram или на почту
@@ -1308,7 +1308,7 @@ var YM_ID='';                             // номер счётчика Янд�
 var GA_ID='';                             // идентификатор Google Analytics 4 (G-XXXXXXX). Счётчики грузятся после согласия на cookie
 var ASK_URL='';                            // адрес воркера ИИ-ответов (workers/ask); пусто = свободный вопрос ищет ответ по ключевым словам, иначе уходит заявкой
 var EGG={on:1,pct:5,days:14,prefix:'DOTS'}; // «Секреты»: три спрятанные пасхалки, за все три — код скидки. pct — скидка в %, days — сколько дней действует код с момента, когда посетитель нашёл все три, prefix — начало кода; on:0 — выключить секреты совсем (меню, ссылка ?go=hunt и сами пасхалки)
-var STATS_URL='';                         // адрес воркера статистики (workers/stats); пусто = пункта статистики нет
+var STATS_URL='https://portfolio-stats.69maximka96.workers.dev';                         // адрес воркера статистики (workers/stats); пусто = пункта статистики нет
 var TZ='Asia/Tbilisi';                    // часовой пояс для «У него сейчас …»
 var HOURS={from:10,to:19,days:[1,2,3,4,5]}; // когда вы отвечаете (по часовому поясу TZ; дни: 1 = пн … 7 = вс). Диалог честно говорит посетителю, когда ждать ответ; null = показывать только время
 // Видео проектов: video/p1.mp4 … video/p8.mp4, постеры img/p1.jpg … img/p8.jpg. Номера лежащих в site/ файлов:

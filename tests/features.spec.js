@@ -92,7 +92,7 @@ test('thank-you pages exist in both languages, are noindex and have a CSP with t
 test('after sending, the dialog goes to the thank-you page with the contact kind', async ({page}) => {
   await page.route('http://localhost:3000/', async r => {
     let b = await (await r.fetch()).text();
-    b = b.replace("var ENDPOINT='';", "var ENDPOINT='https://lead.test/';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
+    b = b.replace(/var ENDPOINT='[^']*';/, "var ENDPOINT='https://lead.test/';").replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '');
     r.fulfill({body: b, contentType: 'text/html'});
   });
   expect(site('index.html')).toContain("var THANKS='thanks.html';");

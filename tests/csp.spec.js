@@ -33,7 +33,7 @@ test('script hashes cover every inline script of the app pages (and nothing else
 });
 
 test('third-party origins appear only when their setting is filled',()=>{
- const h=site('index.html');
+ const h=site('index.html').replace(/var ENDPOINT='[^']*'/,"var ENDPOINT=''").replace(/var STATS_URL='[^']*'/,"var STATS_URL=''");   // вид «без настроек», что бы ни стояло в index.html
  const off=csp.forApp(h);
  for(const x of ['yandex','google','cloudflare','workers.dev'])expect(off,'по умолчанию '+x).not.toContain(x);
  expect(off).toContain("connect-src 'self';");
@@ -45,6 +45,7 @@ test('third-party origins appear only when their setting is filled',()=>{
 
 for(const u of ['/','/en/'])test(`${u}: no CSP violations, no failed requests, no errors; dialog, background panel and file drop work`,async({browser})=>{
  const ctx=await browser.newContext({reducedMotion:'reduce'}),p=await ctx.newPage(),bad=[],errs=[];
+ await ctx.route(/\.workers\.dev\//,r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'}));   // настоящие воркеры принимают запросы только с адреса сайта, а не с localhost: в тесте отвечаем за них
  await p.addInitScript(()=>{window.__v=[];document.addEventListener('securitypolicyviolation',e=>window.__v.push(e.effectiveDirective+' '+e.blockedURI+' '+(e.sample||'').slice(0,80)))});
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
